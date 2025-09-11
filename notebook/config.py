@@ -12,3 +12,10 @@ predict_store_db_config={
         'password':"R6Zwx7BnBf2W3Wnk",  # 包含特殊字符的密码
         'database':'jhzn_app'
 }
+local_db_config={
+        'host':'127.0.0.1',  # 确保是IP地址或可解析的主机名
+        'port':3306,            # 默认MySQL端口
+        'user':'root',
+        'password':"77885566",  # 包含特殊字符的密码
+        'database':'app'
+}

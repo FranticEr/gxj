@@ -120,6 +120,9 @@ def create_mysql_engine_with_test(
     
 class MySQLConnector:
     def __init__(self,host, port, user, password, database):
+        self.host=host
+        self.port=port
+        self.database=database
         self.engine=self.init_mysql_conn(host, port, user, password, database)
         self.Session = sessionmaker(bind=self.engine)
         self.session = self.Session()

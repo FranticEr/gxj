@@ -22,6 +22,6 @@ class JHZNGXJDataLayerCoke(Base):
     zhenfu_mean = Column(Float, nullable=False, comment='平均振幅')
     zhenfu_max = Column(Float, nullable=False, comment='振幅最大值')
     zhenfu_min = Column(Float, nullable=False, comment='振幅最小值（用来规避换皮带振幅过小的情况）')
-    
+
     def __repr__(self):
         return f"<JHZNGXJDataLayerCoke(id={self.id}, start_time={self.start_time}, end_time={self.end_time})>"

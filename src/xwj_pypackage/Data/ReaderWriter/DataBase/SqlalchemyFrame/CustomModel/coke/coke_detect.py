@@ -11,3 +11,4 @@ class Coke_Detect(Base):
     no_coke_flag=Column(name='no_coke_flag',type_=String)
     level=Column(name='level',type_=Float)
     
+    
