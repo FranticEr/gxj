@@ -39,6 +39,46 @@ def detect_jump_up_events(df, detect_column='load_coke_1'):
     
     return df, event_col
 
+
+def add_coke_event_count(df, event_col):
+    """
+    添加装焦次数列，记录当前行所在哪个装焦次数后
+    
+    参数:
+    df : pandas.DataFrame
+        包含事件标记列的DataFrame
+    event_col : str
+        事件标记列的名称
+        
+    返回:
+    pandas.DataFrame
+        添加了装焦次数列的DataFrame
+    """
+    # 创建副本避免修改原始数据
+    df = df.copy()
+    
+    # 1. 识别装焦事件的位置
+    event_indices = df[df[event_col]].index.tolist()
+    
+    # 2. 创建装焦次数列
+    df['coke_event_count'] = 0  # 初始化为0
+    
+    # 3. 为每个事件区间分配次数
+    for i, event_idx in enumerate(event_indices):
+        # 确定当前事件的结束位置（下一个事件开始前）
+        start_idx = event_idx
+        end_idx = event_indices[i+1] if i < len(event_indices)-1 else df.index[-1]
+        
+        # 为当前事件区间分配装焦次数
+        df.loc[start_idx:end_idx, 'coke_event_count'] = i + 1
+    
+    # 4. 处理第一个事件之前的数据
+    if event_indices:
+        first_event_idx = event_indices[0]
+        df.loc[:first_event_idx-1, 'coke_event_count'] = 0  # 标记为0表示尚未发生装焦
+    
+    return df
+
 def sliding_window_frequency(df, window_size, step_size, detect_column='load_coke_1'):
     """
     使用滑动窗口统计事件频率（只计算有效窗口）

@@ -585,7 +585,8 @@ def detect_and_split_jumps(df, time_col='timestamp', jump_threshold=10, verbose=
             print(f"  持续时间: {duration:.1f}秒")
     
     return marked_df, jump_events, segments, zone_list
-
+import matplotlib as mpl
+import matplotlib.font_manager as fm
 def visualize_timestamp_jumps(marked_df, time_col='timestamp', value_col='value', 
                               jump_col='is_jump', segment_col='segment_id',
                               figsize=(15, 8), title='时间序列跳变可视化'):
@@ -602,6 +603,19 @@ def visualize_timestamp_jumps(marked_df, time_col='timestamp', value_col='value'
     :param title: 图表标题
     """
     # 确保时间列是datetime类型
+    # === 添加字体设置代码 ===
+    # 尝试使用系统支持中文的字体
+    try:
+        # Windows 系统常用字体
+        mpl.rcParams['font.sans-serif'] = ['Microsoft YaHei', 'SimHei', 'KaiTi']
+        # macOS/Linux 系统常用字体
+        mpl.rcParams['font.sans-serif'] += ['WenQuanYi Micro Hei', 'Heiti SC', 'Songti SC']
+        mpl.rcParams['axes.unicode_minus'] = False  # 解决负号显示问题
+    except:
+        # 尝试自动查找中文字体
+        chinese_fonts = [f.name for f in fm.fontManager.ttflist if any('CJK' in f.name or 'Unicode' in f.name for f in f.name)]
+        if chinese_fonts:
+            mpl.rcParams['font.sans-serif'] = chinese_fonts[:3]  # 使用前三个找到的字体
     df = marked_df.copy()
     df[time_col] = pd.to_datetime(df[time_col])
     df['time_diff_sec'] = df[time_col].diff().dt.total_seconds()
