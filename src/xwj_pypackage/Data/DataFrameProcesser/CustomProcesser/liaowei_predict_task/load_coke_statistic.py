@@ -5,8 +5,8 @@ from typing import List, Tuple, Optional
 
 
 def build_dataframe(other_history_df,tishengji_df,verbose=False):
-    other_history_df,tishengji_df=forward_process(other_history_df,tishengji_df)
-    df_list=get_df_list(other_history_df,tishengji_df,verbose=verbose)
+    other_history_df,tishengji_df=forward_process(other_history_df,tishengji_df)# 预处理：时间戳，非数值类转为数值类
+    df_list=get_df_list(other_history_df,tishengji_df,verbose=verbose)# 合成segment df
     for i , segment in enumerate(df_list):
         segment['segment_id']=i
     cat_df=pd.concat(df_list,axis=0)
@@ -14,9 +14,9 @@ def build_dataframe(other_history_df,tishengji_df,verbose=False):
 
 
 def get_df_list(other_history_df,tishengji_df,verbose=False):
-    other_history_useful_segments,tishengji_useful_segments,useful_time_zone=split_into_segment_by_time_jump(tishengji_df=tishengji_df,other_history_df=other_history_df,verbose=verbose)
+    other_history_useful_segments,tishengji_useful_segments,useful_time_zone=split_into_segment_by_time_jump(tishengji_df=tishengji_df,other_history_df=other_history_df,verbose=verbose)# 分割
     df_list=[]
-    for i,(other_history_segement,tishengji_segment) in enumerate(zip(other_history_useful_segments,tishengji_useful_segments)):
+    for i,(other_history_segement,tishengji_segment) in enumerate(zip(other_history_useful_segments,tishengji_useful_segments)):#
         temp_df_list=process_coke_data(tishengji_df=tishengji_segment,other_history_df=other_history_segement)
         df_list.extend(temp_df_list)
     return df_list
@@ -28,12 +28,12 @@ def forward_process(other_history_df,tishengji_df):
     other_history_df.timestamp=pd.to_datetime(other_history_df.timestamp)
     other_history_df.liaowei=other_history_df.liaowei.astype(float)
     other_history_df.zhenfu=other_history_df.zhenfu.astype(int)
-    other_history_useful_segments,tishengji_useful_segments,useful_time_zone=split_into_segment_by_time_jump(tishengji_df=tishengji_df,other_history_df=other_history_df)
+
     return other_history_df,tishengji_df
 ####################################################################################
 # 分割不连续的时间段
 ####################################################################################
-def split_into_segment_by_time_jump(other_history_df,tishengji_df,verbose=False):
+def split_into_segment_by_time_jump(other_history_df,tishengji_df,mini_len=timedelta(hours=10),verbose=False):
     other_history_useful_segments=get_useful_segments(other_history_df,verbose=verbose)
     tishengji_useful_segments=get_useful_segments(tishengji_df,verbose=verbose)
     
@@ -41,7 +41,7 @@ def split_into_segment_by_time_jump(other_history_df,tishengji_df,verbose=False)
     other_history_timezone_list=get_segments_zone_list(other_history_useful_segments)
 
     intersections_time=find_time_intersections(tishengji_timezone_list,other_history_timezone_list)
-    useful_time_zone=[time_zone for time_zone in intersections_time if time_zone[1]-time_zone[0]>timedelta(hours=10)]
+    useful_time_zone=[time_zone for time_zone in intersections_time if time_zone[1]-time_zone[0]>mini_len]
 
     other_history_useful_segments=get_segment_by_zone_list(other_history_df,useful_time_zone)
     tishengji_useful_segments=get_segment_by_zone_list(tishengji_df,useful_time_zone)
@@ -137,12 +137,12 @@ def process_coke_data(tishengji_df: pd.DataFrame, other_history_df: pd.DataFrame
         包含料位统计信息的DataFrame列表（每个子表一个）
     """
     # 1. 数据清理：分割异常事件
-    sub_tables = clean_and_split_tishengji(tishengji_df)
+    sub_tables = clean_and_split_tishengji(tishengji_df)# 提升机进行分割
     
     # 2. 对每个子表处理
     result_dfs = []
     for sub_table in sub_tables:
-        # 获取装焦事件时间点
+        # 获取装焦事件时间点，添加
         event_time_list = extract_coke_events(sub_table)
         
         # 计算装焦事件间的料位统计信息
