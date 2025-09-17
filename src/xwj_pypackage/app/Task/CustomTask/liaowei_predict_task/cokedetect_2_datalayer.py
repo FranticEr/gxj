@@ -4,6 +4,9 @@ from xwj_pypackage.Data.ReaderWriter.DataBase.SqlalchemyFrame.CustomModel.qg_tab
 from xwj_pypackage.Data.ReaderWriter.DataBase.SqlalchemyFrame.CustomModel.coke.coke_detect import Coke_Detect
 
 class CokeDetect_to_DataLayer:
+    '''
+    
+    '''
     def __init__(self,
                  coke_db_conn,
                  other_history_conn):

@@ -49,7 +49,7 @@ def get_time_zone(time_zone, zone_len=None, sample_len_max=None, sample_len_min=
     生成时间区间 [start, end]，基于给定约束条件。
 
     参数:
-        time_zone: 包含时间范围的起始和结束时间的对象（需支持 `.start` 和 `.end` 属性）。
+        time_zone: 包含时间范围的起始和结束时间:[start:datetim,end:datetime]。
         zone_len: 区间长度（timedelta 对象）。若 `random_len=True`，此参数可忽略。
         sample_len_max: 当 `random_len=True` 时，随机长度的最大值（单位：秒）。
         sample_len_min: 当 `random_len=True` 时，随机长度的最小值（单位：秒）。
