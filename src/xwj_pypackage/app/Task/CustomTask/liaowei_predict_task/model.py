@@ -122,6 +122,9 @@ def predict_h_on_raw_df_by_zhenfu(other_history_df,tishengji_df,a,b,coke_h,down_
     down_speed=(down_speed)*a*b
     coke_h=(coke_h)*a
 
+    result_df['coke_h']=coke_h
+    result_df['down_speed']=down_speed
+
     other_history_df=other_history_df.copy()
     tishengji_df=tishengji_df.copy()
     # 标准化时间戳
@@ -161,17 +164,22 @@ def predict_h_on_raw_df_by_zhenfu(other_history_df,tishengji_df,a,b,coke_h,down_
         result_df.liaowei.plot(legend=True,label='True')
         result_df.predict_h.plot(legend=True,label="predict")
         plt.legend()
-    result_df['coke_h']=coke_h
-    result_df['down_speed']=down_speed
+    
     return result_df
 
 def predict_h_on_coke_segment_df_by_zhenfu(df,a=1,b=1,coke_h=0.8,down_speed=0.00345,bias=0,verbose=False):
     df=df.copy()
     df=df.reset_index()
+
+
     df['mid_time']=pd.to_datetime(df['mid_time'])
     
     coke_h=coke_h*a
     down_speed=down_speed*a*b
+
+    df['coke_h']=coke_h
+    df['down_speed']=down_speed
+
     if verbose:
         print(f'coke_h:{coke_h}')
         print(f'down_speed:{down_speed}')
@@ -193,6 +201,5 @@ def predict_h_on_coke_segment_df_by_zhenfu(df,a=1,b=1,coke_h=0.8,down_speed=0.00
 
         df.plot(x='mid_time',y=['liaowei_mean','predict_h'])
         df.plot(x='mid_time',y=['e'])
-    df['coke_h']=coke_h
-    df['down_speed']=down_speed
+    
     return df

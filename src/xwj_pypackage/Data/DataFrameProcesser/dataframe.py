@@ -14,6 +14,16 @@ from typing import Literal
 # 4. 模块 3 没有用
 ######################################################
 
+######################################################
+# split by group
+######################################################
+def split_2_list_by_group(df:pd.DataFrame,columns:str|list,drop_pass_index=False):
+    df_list=[group.reset_index(drop=drop_pass_index) for _,group in df.groupby(columns) ]
+    return df_list
+
+def split_2_dict_by_group(df:pd.DataFrame,columns:str|list,drop_pass_index=False):
+    df_dict={label:group.reset_index(drop=drop_pass_index) for label,group in df.groupby(columns) }
+    return df_dict
 
 ######################################################
 # 降采样
